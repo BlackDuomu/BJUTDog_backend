@@ -100,4 +100,10 @@ public class DishServiceImpl extends ServiceImpl<DishMapper, Dish> implements Di
             redisTemplate.delete(SALES_RANKING_KEY + ":*");
         }
     }
+
+    @Override
+    public List<Dish> getRecommendDishes() {
+        // 推荐菜品逻辑：返回销量前10的菜品
+        return getSalesRanking(10);
+    }
 }

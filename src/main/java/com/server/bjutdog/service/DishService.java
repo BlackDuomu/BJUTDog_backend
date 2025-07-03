@@ -27,6 +27,11 @@ public interface DishService extends IService<Dish> {
     List<Dish> getSalesRanking(int limit);
 
     /**
+     * 获取推荐菜品
+     */
+    List<Dish> getRecommendDishes();
+
+    /**
      * 更新菜品销量
      */
     void updateDishSales(Long dishId, Integer quantity);

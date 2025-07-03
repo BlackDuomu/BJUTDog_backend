@@ -46,12 +46,17 @@ public class DishController {
      * 根据ID获取菜品详情
      */
     @GetMapping("/{id}")
-    public Result<Dish> getDishById(@PathVariable Long id) {
-        Dish dish = dishService.getById(id);
-        if (dish == null) {
-            return Result.error("菜品不存在");
+    public Result<Dish> getDishById(@PathVariable String id) {
+        try {
+            Long dishId = Long.parseLong(id);
+            Dish dish = dishService.getById(dishId);
+            if (dish == null) {
+                return Result.error("菜品不存在");
+            }
+            return Result.success(dish);
+        } catch (NumberFormatException e) {
+            return Result.error("无效的菜品ID");
         }
-        return Result.success(dish);
     }
 
     /**
@@ -61,5 +66,14 @@ public class DishController {
     public Result<List<Dish>> getSalesRanking(@RequestParam(defaultValue = "10") int limit) {
         List<Dish> ranking = dishService.getSalesRanking(limit);
         return Result.success(ranking);
+    }
+
+    /**
+     * 获取推荐菜品
+     */
+    @GetMapping("/recommend")
+    public Result<List<Dish>> getRecommendDishes() {
+        List<Dish> recommendDishes = dishService.getRecommendDishes();
+        return Result.success(recommendDishes);
     }
 }
