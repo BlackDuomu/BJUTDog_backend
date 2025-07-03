@@ -1,0 +1,430 @@
+@startuml
+package "BJUTDog项目结构" {
+    package "后端(Spring Boot)" {
+        package "src/main/java" {
+            package "controller" {
+                [UserController]
+                [DishController]
+                [OrderController]
+                [RankController]
+            }
+            package "service" {
+                [UserService]
+                [DishService]
+                [OrderService]
+                [RankService]
+            }
+            package "repository" {
+                [UserRepository]
+                [DishRepository]
+                [OrderRepository]
+                [RankRepository]
+            }
+            package "model" {
+                [User]
+                [Dish]
+                [Order]
+                [OrderItem]
+            }
+            package "config" {
+                [SecurityConfig]
+                [WebConfig]
+                [RedisConfig]
+            }
+        }
+    }
+
+    package "前端(HarmonyOS)" {
+        package "src/main/ets" {
+            package "pages" {
+                [LoginPage]
+                [RegisterPage]
+                [MainPage]
+                [HomePage]
+                [MenuPage]
+                [OrderPage]
+                [RankPage]
+                [MyPage]
+            }
+            package "components" {
+                [DishCard]
+                [CartItem]
+                [OrderCard]
+                [RankItem]
+            }
+            package "model" {
+                [Banner]
+                [Dish]
+                [Order]
+                [User]
+            }
+            package "network" {
+                [ApiService]
+                [HttpClient]
+            }
+            package "store" {
+                [CartStore]
+                [UserStore]
+            }
+        }
+    }
+}
+@enduml
+
+@startuml
+participant "前端应用" as Frontend
+participant "后端API" as Backend
+participant "JWT工具" as JWT
+participant "数据库" as DB
+
+Frontend -> Backend: POST /api/auth/login
+note right: 用户名+密码
+Backend -> DB: 查询用户信息
+DB -> Backend: 返回用户数据
+Backend -> Backend: 验证密码
+Backend -> JWT: 生成JWT Token
+JWT -> Backend: 返回Token
+Backend -> Frontend: 返回Token+用户信息
+Frontend -> Frontend: 保存Token到全局变量
+Frontend -> Backend: 携带Token访问API
+Backend -> JWT: 验证Token
+JWT -> Backend: 返回用户信息
+Backend -> Frontend: 返回API响应
+@enduml
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title 系统测试环境架构图
+
+Person(tester, "测试人员", "执行各类测试")
+Person(user, "终端用户", "使用移动端应用")
+
+System_Boundary(test_env, "测试环境") {
+    Container(mobile_app, "移动端应用", "HarmonyOS", "外卖订餐应用")
+    Container(web_admin, "管理后台", "Vue.js", "商家管理系统")
+    Container(api_gateway, "API网关", "Spring Gateway", "接口路由和认证")
+    Container(order_service, "订单服务", "Spring Boot", "订单处理业务")
+    Container(user_service, "用户服务", "Spring Boot", "用户管理业务")
+    Container(dish_service, "菜品服务", "Spring Boot", "菜品管理业务")
+    ContainerDb(test_db, "测试数据库", "MySQL", "测试数据存储")
+    Container(redis_cache, "Redis缓存", "Redis", "缓存服务")
+    Container(mq_service, "消息队列", "RabbitMQ", "异步消息处理")
+}
+
+System_Boundary(mock_env, "模拟环境") {
+    Container(payment_mock, "支付模拟", "Mock Server", "模拟支付接口")
+    Container(sms_mock, "短信模拟", "Mock Server", "模拟短信服务")
+    Container(push_mock, "推送模拟", "Mock Server", "模拟消息推送")
+}
+
+Rel(tester, mobile_app, "功能测试")
+Rel(tester, web_admin, "管理测试")
+Rel(user, mobile_app, "用户体验测试")
+
+Rel(mobile_app, api_gateway, "API调用")
+Rel(web_admin, api_gateway, "管理接口")
+Rel(api_gateway, order_service, "订单相关")
+Rel(api_gateway, user_service, "用户相关")
+Rel(api_gateway, dish_service, "菜品相关")
+
+Rel(order_service, test_db, "数据存储")
+Rel(user_service, test_db, "数据存储")
+Rel(dish_service, test_db, "数据存储")
+
+Rel(order_service, redis_cache, "缓存操作")
+Rel(order_service, mq_service, "消息发送")
+
+Rel(order_service, payment_mock, "支付请求")
+Rel(user_service, sms_mock, "短信发送")
+Rel(order_service, push_mock, "推送通知")
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 测试环境架构
+
+node "测试服务器" {
+    [Spring Boot应用] as App
+    [MySQL数据库] as DB
+    [Redis缓存] as Cache
+}
+
+node "测试客户端" {
+    [HarmonyOS应用] as Mobile
+    [浏览器] as Browser
+}
+
+Mobile --> App : HTTP请求
+Browser --> App : 管理界面
+App --> DB : 数据操作
+App --> Cache : 缓存操作
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 用户注册登录测试流程
+
+start
+:打开应用;
+:点击注册;
+:输入手机号;
+:输入密码;
+:点击注册按钮;
+
+if (注册成功?) then (是)
+    :自动跳转到登录;
+    :输入用户名密码;
+    :点击登录;
+    if (登录成功?) then (是)
+        :进入首页;
+        :测试通过;
+    else (否)
+        :显示错误信息;
+        :测试失败;
+    endif
+else (否)
+    :显示注册失败;
+    :测试失败;
+endif
+
+stop
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 并发测试结果
+
+left to right direction
+
+rectangle "10个用户" as U10 #90EE90 {
+    note as N1
+    同时登录：正常
+    同时点餐：正常
+    响应时间：< 2秒
+    end note
+}
+
+rectangle "50个用户" as U50 #FFD700 {
+    note as N2
+    同时登录：正常
+    同时点餐：轻微延迟
+    响应时间：< 5秒
+    end note
+}
+
+rectangle "100个用户" as U100 #FFA500 {
+    note as N3
+    同时登录：延迟明显
+    同时点餐：需要优化
+    响应时间：< 10秒
+    end note
+}
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 网络环境测试
+
+|网络类型|测试结果|
+|WiFi|✅ 正常|
+|4G|✅ 正常|
+|3G|⚠️ 较慢|
+|弱网|❌ 超时|
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 用户交互测试
+
+start
+:用户点击按钮;
+:按钮响应;
+:页面跳转;
+:数据加载;
+:显示结果;
+
+if (操作成功?) then (是)
+    :用户继续操作;
+    :测试通过;
+else (否)
+    :显示错误提示;
+    :测试需要改进;
+endif
+
+stop
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 测试用例统计
+
+pie title 测试结果分布
+    "通过" : 85
+    "失败" : 10
+    "跳过" : 5
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 测试环境架构
+
+node "测试服务器" {
+    [Spring Boot应用] as App
+    [MySQL数据库] as DB
+    [Redis缓存] as Cache
+}
+
+node "测试客户端" {
+    [HarmonyOS应用] as Mobile
+    [浏览器] as Browser
+}
+
+Mobile --> App : HTTP请求
+Browser --> App : 管理界面
+App --> DB : 数据操作
+App --> Cache : 缓存操作
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 后端技术架构图
+
+package "Spring Boot应用" {
+    package "Web层" {
+        [Controller] --> [Service] : 调用业务逻辑
+        [SecurityConfig] --> [JWT] : 认证配置
+    }
+
+    package "业务层" {
+        [UserService]
+        [DishService]
+        [OrderService]
+        [RankService]
+    }
+
+    package "数据层" {
+        [Repository] --> [MySQL] : 持久化数据
+        [RedisTemplate] --> [Redis] : 缓存操作
+    }
+}
+
+[Controller] --> [Service]
+[Service] --> [Repository]
+[Service] --> [RedisTemplate]
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 前端技术架构图
+
+package "HarmonyOS应用" {
+    package "UI层" {
+        [LoginPage]
+        [MainPage]
+        [MenuPage]
+        [OrderPage]
+        [RankPage]
+    }
+
+    package "组件层" {
+        [DishCard]
+        [CartItem]
+        [OrderCard]
+        [RankItem]
+    }
+
+    package "状态管理" {
+        [CartStore]
+        [UserStore]
+    }
+
+    package "网络层" {
+        [ApiService]
+        [HttpClient]
+    }
+}
+
+[UI层] --> [组件层] : 使用组件
+[UI层] --> [状态管理] : 状态绑定
+[状态管理] --> [网络层] : 数据请求
+[网络层] --> [后端API] : HTTP请求
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 系统集成架构图
+
+rectangle "移动端" as Mobile {
+    [HarmonyOS App]
+}
+
+rectangle "API网关" as Gateway {
+    [Spring Gateway]
+    [认证中心]
+    [路由转发]
+}
+
+rectangle "微服务集群" as Services {
+    [用户服务]
+    [菜品服务]
+    [订单服务]
+    [排行服务]
+}
+
+rectangle "数据层" as Data {
+    [MySQL集群]
+    [Redis集群]
+    [消息队列]
+}
+
+Mobile --> Gateway : HTTPS请求
+Gateway --> Services : 内部调用
+Services --> Data : 数据操作
+
+@enduml
+@startuml
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title 开发环境架构图
+
+rectangle "开发环境" {
+    [IntelliJ IDEA] --> [Spring Boot项目]
+    [DevEco Studio] --> [HarmonyOS项目]
+    [Git] --> [代码版本控制]
+}
+
+rectangle "测试环境" {
+    [JUnit测试]
+    [API测试]
+    [集成测试]
+}
+
+rectangle "生产环境" {
+    [Docker容器]
+    [Linux服务器]
+    [监控系统]
+}
+
+[开发环境] --> [测试环境] : 提交代码
+[测试环境] --> [生产环境] : 部署发布
+
+@enduml
