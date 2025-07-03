@@ -54,10 +54,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public String login(String username, String password) {
-        // 查找用户
+    public String login(String loginField, String password) {
+        // 查找用户 - 支持用户名或手机号登录
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("username", username);
+        queryWrapper.and(wrapper -> wrapper.eq("username", loginField).or().eq("phone", loginField));
         User user = getOne(queryWrapper);
 
         if (user == null) {
@@ -75,7 +75,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
 
         // 生成JWT token
-        return jwtUtils.generateToken(username);
+        return jwtUtils.generateToken(user.getUsername());
     }
 
     @Override

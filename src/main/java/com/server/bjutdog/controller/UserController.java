@@ -46,21 +46,25 @@ public class UserController {
      */
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@RequestBody Map<String, String> params) {
+        String phone = params.get("phone");
         String username = params.get("username");
         String password = params.get("password");
 
-        if (username == null || username.trim().isEmpty()) {
-            return Result.error("用户名不能为空");
+        // 支持手机号或用户名登录
+        String loginField = phone != null ? phone : username;
+
+        if (loginField == null || loginField.trim().isEmpty()) {
+            return Result.error("请输入手机号或用户名");
         }
         if (password == null || password.trim().isEmpty()) {
             return Result.error("密码不能为空");
         }
 
-        String token = userService.login(username, password);
+        String token = userService.login(loginField, password);
 
         Map<String, Object> data = new HashMap<>();
         data.put("token", token);
-        data.put("username", username);
+        data.put("loginField", loginField);
 
         return Result.success("登录成功", data);
     }

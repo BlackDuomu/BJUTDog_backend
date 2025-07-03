@@ -1,7 +1,6 @@
 package com.server.bjutdog.config;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -17,12 +16,6 @@ public class WebConfig implements WebMvcConfigurer {
     @Autowired
     private JwtInterceptor jwtInterceptor;
 
-    @Value("${file.upload-path}")
-    private String uploadPath;
-
-    @Value("${file.static-access-path}")
-    private String staticAccessPath;
-
     /**
      * 添加拦截器
      */
@@ -37,7 +30,7 @@ public class WebConfig implements WebMvcConfigurer {
                         "/ad/list",
                         "/dish/list",
                         "/dish/page",
-                        "/upload/**",
+                        "/images/**",
                         "/static/**",
                         "/error"
                 );
@@ -61,7 +54,19 @@ public class WebConfig implements WebMvcConfigurer {
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler(staticAccessPath)
-                .addResourceLocations("file:" + uploadPath);
+        // 配置轮播图等静态资源访问 - 使用相对于context-path的路径
+        registry.addResourceHandler("/images/**")
+                .addResourceLocations("classpath:/static/images/")
+                .setCachePeriod(3600);
+
+        // 配置通用静态资源访问
+        registry.addResourceHandler("/static/**")
+                .addResourceLocations("classpath:/static/")
+                .setCachePeriod(3600);
+
+        // 添加根路径的静态资源映射
+        registry.addResourceHandler("/**")
+                .addResourceLocations("classpath:/static/")
+                .setCachePeriod(3600);
     }
 }

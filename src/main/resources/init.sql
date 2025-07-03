@@ -140,9 +140,9 @@ INSERT INTO `dish` (`name`, `category`, `price`, `image`, `description`, `sales`
 
 -- 插入轮播图数据
 INSERT INTO `banner` (`title`, `image`, `link`, `sort`, `status`) VALUES
-('美食节特惠', '/static/banner1.jpg', '/dish/list?category=特价', 1, 1),
-('新品上市', '/static/banner2.jpg', '/dish/list?category=新品', 2, 1),
-('今日推荐', '/static/banner3.jpg', '/dish/ranking', 3, 1);
+('美食节特惠', '/images/banners/banner1.png', '/dish/list?category=特价', 1, 1),
+('新品上市', '/images/banners/banner2.png', '/dish/list?category=新品', 2, 1),
+('今日推荐', '/images/banners/banner3.png', '/dish/ranking', 3, 1);
 
 -- 插入广告数据
 INSERT INTO `ad` (`title`, `content`, `image`, `link`, `start_time`, `end_time`, `status`, `sort`) VALUES
