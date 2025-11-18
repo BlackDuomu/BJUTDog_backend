@@ -1,0 +1,33 @@
+@startuml
+title Linux 0.11 调度函数 schedule() 流程图
+
+start
+:调用 schedule();
+
+while (1) is (调度循环)
+  :c = -1;
+  :next = 0;
+  :i = NR_TASKS;
+  :p = &task[NR_TASKS];
+
+  while (--i > 0) is (还有任务?)
+    if ((*p)->state == TASK_RUNNING\n&& (*p)->counter > c ?) then (是)
+      :c = (*p)->counter;
+      :next = i;
+    endif
+    :p--;  ' 指向前一个 task
+  endwhile
+
+  if (c != 0 ?) then (找到最大 counter)
+    break
+  endif
+
+  :for (p = &LAST_TASK; p > &FIRST_TASK; --p)\n
+   (*p)->counter = ((*p)->counter >> 1)\n
+                 + (*p)->priority;
+endwhile
+
+:switch_to(next);
+stop
+
+@enduml
