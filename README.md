@@ -14,8 +14,8 @@ Java 17, Spring Boot, Maven, MySQL, Redis configuration, and JWT authentication.
 
 ## Outcome and contribution
 
-Hanyao Zhang implemented the Spring Boot service and integrated the client’s ordering and authentication flows.
+I built the Spring Boot service and connected it to the HarmonyOS client so users could sign in, browse menus, add items to a cart, and place orders.
 
 ## Portfolio
 
-[Project case study](https://blackduomu.github.io/portfolio/projects/bjutdog/)
+[Project case study](https://blackduomu.com/projects/bjutdog/)
